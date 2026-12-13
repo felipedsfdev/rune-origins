@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "runeorigins:mushroom_village",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 35,
+    "separation": 8,
+    "salt": 11141765
+  }
+}

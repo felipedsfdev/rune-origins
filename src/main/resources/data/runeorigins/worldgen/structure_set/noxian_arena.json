@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "runeorigins:noxian_arena",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 43,
+    "separation": 9,
+    "salt": 11106838
+  }
+}

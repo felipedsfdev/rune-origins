@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "minecraft:cooked_rabbit"
+  },
+  "result": {
+    "id": "minecraft:rotten_flesh"
+  },
+  "experience": 0.05,
+  "cookingtime": 100
+}

@@ -1,0 +1,76 @@
+plugins {
+    id 'fabric-loom' version '1.8.13'
+}
+
+group = 'br.com.runeorigins'
+version = '1.0.0'
+
+def fabricApi = 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
+def pehkui = 'maven.modrinth:pehkui:6fzxx6SC'
+
+configurations {
+    installationMods { transitive = false }
+    pehkuiArchive { transitive = false }
+}
+
+repositories {
+    maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation fabricApi
+    modImplementation pehkui
+    installationMods fabricApi
+    installationMods pehkui
+    pehkuiArchive pehkui
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    runs {
+        client { runDir 'run/client' }
+    }
+    mods {
+        runeorigins {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Loom unpacks and remaps Pehkui for development without its embedded Kanos Config.
+tasks.register('prepareDevDependencies') {
+    inputs.files(configurations.pehkuiArchive)
+    outputs.files(layout.projectDirectory.file('run/mods/KanosConfig-0.4.1.jar'), layout.projectDirectory.file('run/client/mods/KanosConfig-0.4.1.jar'))
+    doLast {
+        ['run/mods', 'run/client/mods'].each { modsDir ->
+            copy {
+                from(zipTree(configurations.pehkuiArchive.singleFile)) { include 'META-INF/jars/KanosConfig-0.4.1.jar'; eachFile { path = name }; includeEmptyDirs = false }
+                into modsDir
+            }
+        }
+    }
+}
+
+tasks.named('runClient') { dependsOn 'prepareDevDependencies' }
+tasks.named('runServer') { dependsOn 'prepareDevDependencies' }
+
+tasks.register('installationZip', Zip) {
+    archiveBaseName = 'rune-origins-instalacao'
+    from(tasks.named('remapJar')) { into 'mods' }
+    from(configurations.installationMods) {
+        into 'mods'
+        rename('pehkui-6fzxx6SC.jar', 'Pehkui-3.8.3+1.14.4-1.21.jar')
+    }
+    from('README.md')
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  S",
+    " I ",
+    "I  "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:packed_ice"
+    },
+    "I": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "runeorigins:frost_spear",
+    "count": 1
+  }
+}

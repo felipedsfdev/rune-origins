@@ -1,0 +1,104 @@
+{
+  "textures": {
+    "particle": "runeorigins:block/noxian_banner",
+    "pattern": "runeorigins:block/noxian_banner"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        6
+      ],
+      "to": [
+        15,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        7.5
+      ],
+      "to": [
+        14,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    }
+  ]
+}

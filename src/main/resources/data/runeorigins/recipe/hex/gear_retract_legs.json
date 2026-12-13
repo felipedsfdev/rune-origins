@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MRM",
+    "GCG",
+    "MRM"
+  ],
+  "key": {
+    "M": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "runeorigins:hex_gem"
+    },
+    "C": {
+      "item": "minecraft:chainmail_leggings"
+    }
+  },
+  "result": {
+    "id": "runeorigins:retract_legs",
+    "count": 1
+  }
+}

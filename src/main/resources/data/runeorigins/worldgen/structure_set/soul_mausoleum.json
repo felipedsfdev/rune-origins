@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "runeorigins:soul_mausoleum",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 37,
+    "separation": 8,
+    "salt": 10932203
+  }
+}

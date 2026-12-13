@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "particle": "runeorigins:block/fertile_soil",
+    "pattern": "runeorigins:block/fertile_soil"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "replace": false,
+  "values": [
+    "runeorigins:darkin_altar",
+    "runeorigins:spirit_source",
+    "runeorigins:void_ore",
+    "runeorigins:hex_cache",
+    "runeorigins:hex_gate_a",
+    "runeorigins:hex_gate_b",
+    "runeorigins:turret_kit",
+    "runeorigins:chemical_stand",
+    "runeorigins:chemical_green",
+    "runeorigins:chemical_violet",
+    "runeorigins:chemical_amber",
+    "runeorigins:dummy_kit",
+    "runeorigins:fallen_limb"
+  ]
+}

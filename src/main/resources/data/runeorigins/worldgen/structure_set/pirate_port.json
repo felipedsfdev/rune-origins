@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "runeorigins:pirate_port",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 27,
+    "separation": 6,
+    "salt": 10897276
+  }
+}

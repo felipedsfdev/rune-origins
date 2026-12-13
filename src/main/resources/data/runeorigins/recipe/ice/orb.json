@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "AGA",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:ice"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "result": {
+    "id": "runeorigins:cooling_orb",
+    "count": 1
+  }
+}

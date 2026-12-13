@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "runeorigins:void_rift",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 36,
+    "separation": 8,
+    "salt": 10967130
+  }
+}

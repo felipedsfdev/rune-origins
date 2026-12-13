@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "br.com.runeorigins.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["PlayerTintMixin", "KeyboardMixin"],
+  "injectors": {"defaultRequire": 1}
+}

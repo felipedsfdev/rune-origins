@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "runeorigins",
+  "version": "1.0.0",
+  "name": "Origens Rúnicas",
+  "description": "Doze origens, habilidades e lugares para descobrir.",
+  "environment": "*",
+  "entrypoints": {"main": ["br.com.runeorigins.RuneOrigins"], "client": ["br.com.runeorigins.client.RuneClient"]},
+  "mixins": ["runeorigins.mixins.json", {"config":"runeorigins.client.mixins.json", "environment":"client"}],
+  "depends": {"fabricloader": ">=0.16.10", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*", "pehkui": ">=3.8.3"}
+}
