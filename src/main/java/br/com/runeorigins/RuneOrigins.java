@@ -1,5 +1,8 @@
 package br.com.runeorigins;
 
+import br.com.runeorigins.rune.RuneCombat;
+import br.com.runeorigins.rune.RuneSelection;
+import br.com.runeorigins.rune.RuneState;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,16 +35,30 @@ public final class RuneOrigins implements ModInitializer {
         BrewingHooks.register();
         RuneLoot.register();
         RuneNetwork.register();
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> RuneNetwork.join(handler.player));
+        RuneCombat.register();
+        RuneSelection.register();
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            RuneNetwork.join(handler.player);
+            RuneCombat.tick(handler.player);
+            RuneSelection.afterOrigin(handler.player);
+        });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> Powers.endPhase(handler.player));
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
             OriginState.of(newPlayer).read(OriginState.of(oldPlayer).write(oldPlayer.registryAccess()), newPlayer.registryAccess());
             Powers.copy(oldPlayer, newPlayer, alive);
+            RuneState.of(newPlayer).copyFrom(RuneState.of(oldPlayer), alive);
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> RuneNetwork.sync(newPlayer));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            RuneNetwork.sync(newPlayer);
+            RuneCombat.tick(newPlayer);
+            RuneSelection.sync(newPlayer, false);
+        });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             WorldMechanics.tick(world);
-            for (ServerPlayer player : world.players()) Powers.tick(player);
+            for (ServerPlayer player : world.players()) {
+                Powers.tick(player);
+                RuneCombat.tick(player);
+            }
         });
         ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register(Combat::kill);
         ServerLivingEntityEvents.ALLOW_DEATH.register(Combat::allowDeath);
@@ -83,5 +100,7 @@ public final class RuneOrigins implements ModInitializer {
                     Powers.choose(context.getSource().getPlayerOrException(), origin);
                     return 1;
                 })))));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> dispatcher.register(
+            Commands.literal("runa").executes(context -> RuneSelection.open(context.getSource().getPlayerOrException()))));
     }
 }

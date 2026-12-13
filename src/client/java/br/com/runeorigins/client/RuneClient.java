@@ -5,6 +5,8 @@ import br.com.runeorigins.OriginState;
 import br.com.runeorigins.RuneMob;
 import br.com.runeorigins.RuneNetwork;
 import br.com.runeorigins.RuneProjectile;
+import br.com.runeorigins.rune.RuneRegistry;
+import br.com.runeorigins.rune.RuneSelection;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -16,6 +18,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
@@ -25,6 +28,9 @@ public final class RuneClient implements ClientModInitializer {
     private static final String KEYS = "key.categories.runeorigins";
     private static final Map<Integer, Integer> TINT = new HashMap<>();
     private static RuneNetwork.Status status;
+    private static RuneRegistry.Rune equippedRune;
+    private static boolean runeMenuPending;
+    private static double runeAttackSpeedPerStack;
     static final KeyMapping[] ABILITIES = new KeyMapping[4];
 
     @Override public void onInitializeClient() {
@@ -38,6 +44,11 @@ public final class RuneClient implements ClientModInitializer {
             if (client.player == null) return;
             for (int i = 0; i < ABILITIES.length; i++) while (ABILITIES[i].consumeClick()) request(i, "");
             while (menu.consumeClick()) request(4, "");
+            if (runeMenuPending && client.level != null
+                && (client.screen == null || client.screen instanceof OriginScreen || client.screen instanceof RuneScreen)) {
+                runeMenuPending = false;
+                client.setScreen(new RuneScreen(equippedRune, runeAttackSpeedPerStack));
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(RuneNetwork.Status.TYPE, (data, context) -> {
             Minecraft client = context.client();
@@ -50,9 +61,27 @@ public final class RuneClient implements ClientModInitializer {
             state.hackedKeys = data.hacked();
             if (data.menu()) client.setScreen(new OriginScreen(state.origin));
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> { status = null; TINT.clear(); });
+        ClientPlayNetworking.registerGlobalReceiver(RuneSelection.Status.TYPE, (data, context) -> {
+            equippedRune = RuneRegistry.byId(data.equipped());
+            runeMenuPending = data.open();
+            runeAttackSpeedPerStack = data.attackSpeedPerStack();
+            if (!data.open() && equippedRune != null && context.client().screen instanceof RuneScreen screen) {
+                screen.acceptChoice();
+            }
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            status = null;
+            equippedRune = null;
+            runeMenuPending = false;
+            TINT.clear();
+        });
         HudRenderCallback.EVENT.register((graphics, ticks) -> {
             Minecraft client = Minecraft.getInstance();
+            if (equippedRune != null && client.player != null && !client.options.hideGui) {
+                Component rune = Component.translatable("rune.runeorigins.current", equippedRune.title());
+                graphics.fill(5, 34, 12 + client.font.width(rune), 48, 0xa9171322);
+                graphics.drawString(client.font, rune, 9, 37, 0xffe7d6fe, false);
+            }
             if (status == null || status.details().isBlank() || client.player == null || client.options.hideGui) return;
             Origin origin = Origin.byId(status.origin());
             if (origin == Origin.NONE) return;
@@ -84,6 +113,12 @@ public final class RuneClient implements ClientModInitializer {
 
     static void request(int action, String choice) {
         if (ClientPlayNetworking.canSend(RuneNetwork.Request.TYPE)) ClientPlayNetworking.send(new RuneNetwork.Request(action, choice));
+    }
+
+    static boolean chooseRune(RuneRegistry.Rune rune) {
+        if (!ClientPlayNetworking.canSend(RuneSelection.Choose.TYPE)) return false;
+        ClientPlayNetworking.send(new RuneSelection.Choose(rune.id()));
+        return true;
     }
 
     public static int tint(int entity) { return TINT.getOrDefault(entity, -1); }

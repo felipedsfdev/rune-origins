@@ -1,9 +1,12 @@
 package br.com.runeorigins.mixin;
 
 import br.com.runeorigins.*;
+import br.com.runeorigins.rune.RuneCombat;
+import br.com.runeorigins.rune.RuneState;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -21,18 +24,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
-abstract class PlayerMixin implements OriginState.Owner {
+abstract class PlayerMixin implements OriginState.Owner, RuneState.Owner {
     @Unique private final OriginState runeOrigins$origin = new OriginState();
+    @Unique private final RuneState runeOrigins$runes = new RuneState();
     @Override public OriginState runeOrigins$state() { return runeOrigins$origin; }
+    @Override public RuneState runeOrigins$runes() { return runeOrigins$runes; }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void runeOrigins$save(CompoundTag tag, CallbackInfo ci) {
         tag.put("RuneOrigins", runeOrigins$origin.write(((Player) (Object) this).registryAccess()));
+        if (runeOrigins$runes.equipped() != null) tag.put("RuneOriginsRunes", runeOrigins$runes.save());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void runeOrigins$load(CompoundTag tag, CallbackInfo ci) {
         if (tag.contains("RuneOrigins")) runeOrigins$origin.read(tag.getCompound("RuneOrigins"), ((Player) (Object) this).registryAccess());
+        runeOrigins$runes.load(tag.getCompound("RuneOriginsRunes"));
+        if ((Object) this instanceof ServerPlayer player) RuneCombat.restoreHealth(player, tag.getFloat("Health"));
     }
 
     @Inject(method = "attack", at = @At("HEAD"), cancellable = true)

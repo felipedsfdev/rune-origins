@@ -1,0 +1,6 @@
+{
+  "sources": [
+    {"type": "single", "resource": "minecraft:mob_effect/absorption", "sprite": "runeorigins:guardian_shield"},
+    {"type": "single", "resource": "minecraft:mob_effect/absorption", "sprite": "runeorigins:aery_shield"}
+  ]
+}

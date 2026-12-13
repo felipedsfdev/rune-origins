@@ -13,8 +13,26 @@ Use um mundo novo com a geração de estruturas habilitada para encontrá-las de
 ## Controles
 
 - **O** ou `/origem` abre a seleção e mostra as habilidades de cada origem. A escolha persiste entre sessões e mortes.
+- `/runa` abre a seleção de Runas ou mostra a runa equipada. A tela abre automaticamente após escolher uma origem, inclusive ao entrar com uma origem antiga que ainda não tem runa.
 - **G**, **H**, **J** e **K** ativam as habilidades 1 a 4. Altere as teclas em **Opções → Controles → Origens Rúnicas**.
 - `/origem info` mostra o estado e os tempos de recarga. Operadores podem usar `/origem definir <id>` para reinicializar a origem de um jogador. Para aplicar a um jogador a partir do console, use `execute as <nome> run origem definir <id>`.
+
+## Runas
+
+Qualquer origem pode equipar uma runa. A escolha é feita uma vez por jogador e persiste após morrer, reconectar ou trocar de origem. As recargas também persistem. O HUD mostra a runa equipada e `/runa` permite consultar todas as opções.
+
+| Runa | Funcionamento |
+| --- | --- |
+| Eletrocutar | Três projéteis distintos contra o mesmo inimigo em até 10 s causam 5 corações de dano adicional. Recarga de 40 s. |
+| Ritmo Fatal | O primeiro acerto corpo a corpo inicia a sequência. Cada acerto subsequente concede 10% de velocidade de ataque, até 50%, e renova a janela de 5 s. |
+| Aperto dos Mortos-Vivos | Acerte o mesmo inimigo entre 4 e 8 s após o primeiro acerto para causar 1 coração adicional e ganhar meio coração de vida máxima. Cada bônus dura 20 s. |
+| Guardião | Após sofrer dois danos em menos de 3 s, recebe 5 corações de absorção. Recarga de 40 s. |
+| Agilidade nos Pés | Um acerto corpo a corpo cura 2 corações e concede Velocidade I por 3 s. Recarga de 60 s. |
+| Aery | Um ataque causa meio coração adicional. Uma poção arremessável positiva protege os aliados atingidos com 1 coração de absorção. Ataque e suporte têm recargas independentes de 20 s. |
+
+Guardião e Aery concedem absorção por até 2 minutos. Para Aery, contam como aliados os colegas de equipe, os jogadores da mesma origem e as criaturas aliadas que o mod reconhece. Os ícones das runas usam itens do jogo até que exista uma textura de 16 × 16 pixels em `assets/runeorigins/textures/gui/runes/<id>.png`.
+
+O servidor ou anfitrião pode ajustar o bônus por nível de Ritmo Fatal em `config/runeorigins-runes.properties`, na propriedade `lethalTempo.attackSpeedPerStackPercent`. O valor padrão é `10.0`. Reinicie o jogo ou servidor após editar. A tela mostra o valor do servidor.
 
 ## Caminhos de progressão
 

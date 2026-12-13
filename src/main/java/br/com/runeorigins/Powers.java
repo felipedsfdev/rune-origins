@@ -1,5 +1,6 @@
 package br.com.runeorigins;
 
+import br.com.runeorigins.rune.RuneSelection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -80,6 +81,7 @@ public final class Powers {
         WorldMechanics.unlockRecipes(player);
         player.sendSystemMessage(Component.literal("Origem escolhida: " + origin.title));
         RuneNetwork.sync(player);
+        RuneSelection.afterOrigin(player);
     }
 
     public static void copy(ServerPlayer old, ServerPlayer player, boolean alive) {

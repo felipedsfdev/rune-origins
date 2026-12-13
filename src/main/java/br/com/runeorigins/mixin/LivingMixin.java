@@ -1,6 +1,8 @@
 package br.com.runeorigins.mixin;
 
 import br.com.runeorigins.*;
+import br.com.runeorigins.rune.RuneCombat;
+import br.com.runeorigins.rune.RuneEffects;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,7 +13,9 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
@@ -29,6 +33,12 @@ abstract class LivingMixin {
         Combat.landed((LivingEntity) (Object) this, source, cir.getReturnValue());
     }
 
+    @ModifyArgs(method = "hurt", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/entity/LivingEntity;actuallyHurt(Lnet/minecraft/world/damagesource/DamageSource;F)V"), require = 2)
+    private void runeOrigins$runeDamage(Args args) {
+        args.set(1, RuneCombat.damage((LivingEntity) (Object) this, args.get(0), args.get(1)));
+    }
+
     @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
     private float runeOrigins$healing(float amount) {
         return (Object) this instanceof ServerPlayer p && OriginState.of(p).origin == Origin.UNDEAD ? amount * .2f : amount;
@@ -43,7 +53,8 @@ abstract class LivingMixin {
 
     @ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), argsOnly = true)
     private MobEffectInstance runeOrigins$amplify(MobEffectInstance effect) {
-        return (Object) this instanceof ServerPlayer p && OriginState.of(p).origin == Origin.ZAUN ? BrewingHooks.strengthen(effect) : effect;
+        return !RuneEffects.isRuneEffect(effect) && (Object) this instanceof ServerPlayer p && OriginState.of(p).origin == Origin.ZAUN
+            ? BrewingHooks.strengthen(effect) : effect;
     }
 
     @Inject(method = "canAttack(Lnet/minecraft/world/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)

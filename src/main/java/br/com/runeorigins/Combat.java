@@ -1,5 +1,6 @@
 package br.com.runeorigins;
 
+import br.com.runeorigins.rune.RuneCombat;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,6 +64,12 @@ public final class Combat {
         return attack != null && attack.player == attacker && attack.target == target && (attack.natural || attack.forced);
     }
 
+    public static boolean primaryMelee(ServerPlayer player, LivingEntity target, DamageSource source) {
+        Attack attack = ATTACK.get();
+        return attack != null && attack.player == player && attack.target == target
+            && source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK);
+    }
+
     public static boolean immune(LivingEntity target, DamageSource source) {
         if (target instanceof ServerPlayer player) {
             OriginState s = OriginState.of(player);
@@ -88,7 +95,7 @@ public final class Combat {
             if ((s.origin == Origin.ICE || s.origin == Origin.VASTAYA) && source.is(DamageTypeTags.IS_FIRE)) amount *= 1.65f;
             if (s.origin == Origin.ROBOT && source.is(DamageTypeTags.IS_FALL)) amount = Math.max(0, amount - 3) * 2;
         }
-        if (!(source.getEntity() instanceof ServerPlayer p)) return amount;
+        if (RuneCombat.isRuneDamage(source) || !(source.getEntity() instanceof ServerPlayer p)) return amount;
         OriginState s = OriginState.of(p);
         var tool = p.getMainHandItem().getItem();
         boolean melee = source.getDirectEntity() == p && source.is(DamageTypes.PLAYER_ATTACK);
@@ -115,7 +122,7 @@ public final class Combat {
             if (source.getEntity() instanceof LivingEntity) s.lastCombat = Powers.now(p);
             if (s.origin == Origin.ROBOT && p.isAlive()) damageLimbs(p, s);
         }
-        if (!(source.getEntity() instanceof ServerPlayer p)) return;
+        if (RuneCombat.isRuneDamage(source) || !(source.getEntity() instanceof ServerPlayer p)) return;
         OriginState s = OriginState.of(p);
         long now = Powers.now(p);
         s.lastCombat = now;
