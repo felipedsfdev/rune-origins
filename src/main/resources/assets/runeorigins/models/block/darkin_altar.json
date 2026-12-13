@@ -1,6 +1,136 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "runeorigins:block/darkin_altar"
-  }
+    "particle": "runeorigins:block/darkin_altar",
+    "pattern": "runeorigins:block/darkin_altar"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        3,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        3,
+        2
+      ],
+      "to": [
+        14,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        15,
+        5
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    }
+  ]
 }

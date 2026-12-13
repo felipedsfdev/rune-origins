@@ -2,6 +2,7 @@ package br.com.runeorigins.client;
 
 import br.com.runeorigins.Origin;
 import br.com.runeorigins.OriginState;
+import br.com.runeorigins.OriginVfx;
 import br.com.runeorigins.RuneMob;
 import br.com.runeorigins.RuneNetwork;
 import br.com.runeorigins.RuneProjectile;
@@ -41,6 +42,7 @@ public final class RuneClient implements ClientModInitializer {
         for (int i = 0; i < controls.length; i++) ABILITIES[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.runeorigins.ability" + (i + 1), InputConstants.Type.KEYSYM, controls[i], KEYS));
         KeyMapping menu = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.runeorigins.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_O, KEYS));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!client.isPaused()) OriginEffects.tick(client.level);
             if (client.player == null) return;
             for (int i = 0; i < ABILITIES.length; i++) while (ABILITIES[i].consumeClick()) request(i, "");
             while (menu.consumeClick()) request(4, "");
@@ -69,11 +71,14 @@ public final class RuneClient implements ClientModInitializer {
                 screen.acceptChoice();
             }
         });
+        ClientPlayNetworking.registerGlobalReceiver(OriginVfx.Cue.TYPE, (cue, context) ->
+            OriginEffects.queue(context.client().level, cue));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             status = null;
             equippedRune = null;
             runeMenuPending = false;
             TINT.clear();
+            OriginEffects.clear();
         });
         HudRenderCallback.EVENT.register((graphics, ticks) -> {
             Minecraft client = Minecraft.getInstance();

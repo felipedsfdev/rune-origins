@@ -2,9 +2,7 @@
 
 from pathlib import Path
 import json
-import random
-import struct
-import zlib
+from visual_art import ORIGIN_COLORS, armor_art, block_art, color, entity_art, item_art, origin_art
 
 
 ROOT = Path(__file__).resolve().parents[1] / "src/main/resources"
@@ -16,46 +14,6 @@ NS = "runeorigins:"
 def write_json(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-
-def color(number):
-    return ((number >> 16) & 255, (number >> 8) & 255, number & 255, 255)
-
-
-class Sprite:
-    def __init__(self, width, height):
-        self.width, self.height = width, height
-        self.pixels = [[(0, 0, 0, 0) for _ in range(width)] for _ in range(height)]
-
-    def point(self, x, y, rgba):
-        if 0 <= x < self.width and 0 <= y < self.height:
-            self.pixels[y][x] = rgba
-
-    def rect(self, x0, y0, x1, y1, rgba):
-        for y in range(y0, y1 + 1):
-            for x in range(x0, x1 + 1):
-                self.point(x, y, rgba)
-
-    def line(self, x0, y0, x1, y1, rgba, size=0):
-        steps = max(abs(x0 - x1), abs(y0 - y1), 1)
-        for n in range(steps + 1):
-            x = round(x0 + (x1 - x0) * n / steps)
-            y = round(y0 + (y1 - y0) * n / steps)
-            self.rect(x-size, y-size, x+size, y+size, rgba)
-
-    def shape(self, lines, palette):
-        for y, row in enumerate(lines):
-            for x, token in enumerate(row):
-                if token in palette:
-                    self.point(x, y, palette[token])
-
-    def save(self, destination):
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        def chunk(kind, data):
-            return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
-        rows = b"".join(b"\0" + bytes(n for pixel in row for n in pixel) for row in self.pixels)
-        png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", self.width, self.height, 8, 6, 0, 0, 0))
-        destination.write_bytes(png + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
 
 
 ITEMS = {
@@ -147,118 +105,45 @@ MOBS = {
 }
 
 
-def shade(rgba, offset):
-    return tuple(min(255, max(0, p + offset)) for p in rgba[:3]) + (255,)
+def item_model(name, kind):
+    weapon = kind in {"blade", "axe", "spear"}
+    model = {"parent": "minecraft:item/handheld" if weapon else "minecraft:item/generated",
+             "textures": {"layer0": f"{NS}item/{name}"}}
+    if weapon:
+        reach = 1.18 if kind == "spear" else 1.06
+        model["display"] = {
+            "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.5, .5], "scale": [reach, reach, reach]},
+            "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.5, .5], "scale": [reach, reach, reach]},
+        }
+    elif kind in {"orb", "gem", "book", "part", "satchel"}:
+        model["display"] = {"ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [.58, .58, .58]}}
+    return model
 
 
-def item_art(kind, base, accent):
-    darkest, edge = shade(base, -45), shade(base, -23)
-    light = shade(accent, 30)
-    pic = Sprite(16, 16)
-    palette = dict(O=darkest, B=base, A=accent, L=light, E=edge)
-    if kind in {"gem", "orb", "star", "petal"}:
-        for y in range(1, 15):
-            for x in range(1, 15):
-                dx, dy = x - 7.5, y - 7.5
-                distance = (dx/5.3)**2 + (dy/5.7)**2 if kind == "orb" else abs(dx)/4.7 + abs(dy)/6.8
-                if kind == "star":
-                    distance = min(abs(dx)/6.7 + abs(dy)/1.85, abs(dx)/1.85 + abs(dy)/6.7)
-                if kind == "petal":
-                    distance = min(((dx+2)/4)**2 + ((dy-1)/5)**2, ((dx-1)/4)**2 + ((dy+2)/5)**2)
-                if distance < 1.22:
-                    pic.point(x, y, darkest if distance > .92 else base if dx + dy > 2.2 else accent if dx - dy < 2 else edge)
-        pic.line(6, 4, 4, 7, light)
-        pic.point(5, 8, accent)
-        if kind == "star":
-            pic.rect(7, 7, 8, 8, (0, 0, 0, 0))
-    elif kind in {"blade", "axe", "spear"}:
-        pic.line(2, 13, 13, 2, darkest, 1)
-        pic.line(3, 12, 13, 2, base)
-        pic.line(6, 9, 13, 2, accent)
-        pic.line(7, 7, 12, 2, light)
-        pic.line(4, 8, 8, 12, edge, 1)
-        pic.line(4, 8, 8, 12, accent)
-        pic.point(2, 13, light)
-        if kind == "axe":
-            pic.line(7, 4, 11, 2, darkest, 2)
-            pic.line(7, 4, 11, 2, base, 1)
-            pic.line(6, 4, 9, 2, accent)
-        if kind == "spear":
-            pic.line(10, 3, 13, 2, accent)
-            pic.line(12, 5, 13, 2, accent)
-    else:
-        art = {
-            "bottle": ["......OOO.......", ".....OAAAO......", "......OBO.......", "......OBO.......", ".....OALBO......", "....OABBBBO.....", "...OBALBBBBO....", "...OBBBBBBBO....", "...OAAABAABO....", "...OAAAABABO....", "...OBAAAAABO....", "....OOOOOOO....."],
-            "scroll": ["...OOOOOOOOO....", "..OALLLLLLLAO...", "..OLLLLLLLLAO...", "..OLBBLBBALAO...", "..OLLLBLLALAO...", "..OLBLLLLAAAO...", "..OLLLLLAAAOO...", "..OAAAAAAAOO....", "...OOOOOOOO....."],
-            "book": ["...OOOOOOOOO....", "..OEBBBBBBLAO...", "..OEBBAABBLAO...", "..OEBALABBLBO...", "..OEBBABBBLBO...", "..OEBBBBBBLBO...", "..OEEEEEEEAAO...", "..OLLAAAAAAO....", "...OOOOOOOO....."],
-            "satchel": [".....OOOOOO.....", "....OABBBBAO....", "...OEBBBBBBEO...", "...OBAAAAAABO...", "...OBBLBEBBBO...", "..OEBBLABBBBEO..", "..OEBBBAABBBEO..", "..OEBBBBBBBBEO..", "...OOOOOOOOOO..."],
-            "umbrella": [".......O........", "....OOOBOOO.....", "...OAAABAABO....", "..OBBBBBBBBBO...", ".OBAABABAAABBO..", ".OOOOOOOOOOOOO..", ".......EO.......", ".......EO.......", ".......EO.......", ".....O.EO.......", ".....OAAO.......", "......OO........"],
-            "helmet": ["....OOOOOOOO....", "...OBBBAABBBO...", "..OBABBBBBABBO..", "..OABLAAALBAAO..", "..OABOAOAOBAAO..", "..OBEBBABBEBBO..", "...OEOOOOEOO....", "....OO..OO......"],
-            "chest": ["..OOOO..OOOO....", ".OBBBBOOBBBBO...", ".OABBBBBBBBAO...", ".OOEBALAABEOO...", "...OBALABBO.....", "...OBBAABBO.....", "...OBBBBBBO.....", "...OAAAAAAO.....", "...OOOOOOOO....."],
-            "legs": ["...OOOOOOOOO....", "...OBBBBAABO....", "...OAAAABAAO....", "...OBBOOBBBO....", "...OBBO.OBBO....", "...OBBO.OBAO....", "...OAAO.OBBO....", "...OOOO.OOOO...."],
-            "boots": ["..OOOO.OOOO.....", "..OBBO.OBBO.....", "..OBBO.OBAO.....", "..OBBO.OBAO.....", ".OBBBOOBBBOO....", ".OAAABOAAABO....", ".OOOOOOOOOOO...."],
-            "part": [".....OOOOO......", "....OBABBO......", "...OBAAABO......", "...OBBOOOO......", "...OABOOO.......", "...OBAABOO......", "....OBBBAOO.....", ".....OOOOOO....."],
-            "glove": ["..OO.OO.OO......", "..OBOOBOOBO.....", "..OBBBBABBO.....", "..OBBLAABBO.....", "..OBAABBBBO.....", "...OBBBBBO......", "....OABBO.......", "....OOOOO......."],
-        }[kind]
-        pic.shape([""] * ((16 - len(art)) // 2) + art, palette)
-    return pic
+MODELED_BLOCKS = {
+    "darkin_altar": [([0, 0, 0], [16, 3, 16]), ([2, 3, 2], [14, 12, 14]),
+                     ([0, 12, 0], [16, 15, 16]), ([5, 15, 5], [11, 16, 11])],
+    "hex_cache": [([1, 0, 1], [15, 10, 15]), ([0, 10, 0], [16, 15, 16]), ([6, 7, 0], [10, 13, 1])],
+    "chemical_stand": [([0, 0, 0], [16, 3, 16]), ([2, 3, 2], [5, 11, 5]), ([11, 3, 11], [14, 11, 14]),
+                       ([6, 3, 6], [10, 16, 10]), ([2, 10, 3], [14, 13, 6]), ([2, 10, 10], [14, 13, 13])],
+    "noxian_banner": [([1, 0, 5], [15, 2, 11]), ([7, 2, 7], [9, 16, 9]),
+                      ([1, 13, 7], [15, 15, 9]), ([2, 3, 7], [14, 14, 8])],
+    "turret_kit": [([0, 0, 0], [16, 4, 16]), ([4, 4, 4], [12, 9, 12]), ([2, 9, 3], [14, 15, 13]),
+                   ([4, 11, 0], [6, 14, 6]), ([10, 11, 0], [12, 14, 6])],
+    "fertile_soil": [([0, 0, 0], [16, 15, 16])],
+}
 
 
-def block_art(name, base, accent):
-    pic = Sprite(16, 16)
-    rng = random.Random(name)
-    for y in range(16):
-        for x in range(16):
-            pic.point(x, y, shade(base, rng.randint(-13, 13)))
-    if name in {"void_ore", "fertile_soil"}:
-        for x, y in [(2, 4), (10, 2), (11, 10), (5, 12), (3, 8)]:
-            pic.line(x - 1, y + 2, x + 2, y - 1, shade(accent, -30), 1)
-            pic.line(x - 1, y + 1, x + 1, y - 1, accent)
-            pic.point(x, y - 1, shade(accent, 45))
-    elif name == "spirit_wood":
-        for x in (1, 5, 8, 12):
-            pic.line(x, 0, x - 2, 7, shade(base, -22))
-            pic.line(x - 2, 7, x + 1, 15, accent)
-    else:
-        for side in [0, 15]:
-            pic.line(0, side, 15, side, shade(base, -34))
-            pic.line(side, 0, side, 15, shade(base, -34))
-        for x in (2, 13):
-            for y in (2, 13):
-                pic.point(x, y, accent)
-        for x0, y0, x1, y1 in [(7, 3, 12, 7), (12, 7, 8, 12), (8, 12, 3, 8), (3, 8, 7, 3)]:
-            pic.line(x0, y0, x1, y1, accent)
-        pic.rect(6, 6, 9, 9, shade(base, -35))
-        pic.line(6, 9, 9, 6, shade(accent, 45))
-        if name.startswith("chemical_"):
-            for x in range(2, 16, 4):
-                pic.point(x, 12, accent)
-                pic.point(x + 1, 4, accent)
-    return pic
-
-
-def entity_art(name, base, accent):
-    pic = Sprite(96, 80)
-    rng = random.Random(name)
-    for y in range(80):
-        for x in range(96):
-            joints = y in (24, 43, 56) or x in (2, 26, 58)
-            pic.point(x, y, shade(base, rng.randint(-14, 14) + (-22 if joints else 0)))
-    pic.line(2, 17, 25, 17, shade(base, -32), 1)
-    pic.line(2, 18, 25, 18, accent)
-    pic.line(13, 8, 18, 16, shade(accent, -20))
-    for x in (7, 16, 25, 34):
-        pic.point(x, 32, accent)
-        pic.point(x + 1, 33, shade(accent, 30))
-    for dims in (4, 6, 8, 10, 11, 12):
-        x, y = 32 + dims, dims + dims // 2
-        pic.point(x + 1, y, accent)
-        pic.point(x + dims - 2, y, accent)
-        pic.point(x + 1, y - 1, shade(accent, 45))
-        pic.point(x + dims - 2, y - 1, shade(accent, 45))
-    for x in range(2, 35, 3):
-        pic.point(x, 53, accent)
-    return pic
+def block_model(name, texture):
+    if name == "spirit_wood":
+        return {"parent": "minecraft:block/cube_column", "textures": {"side": texture, "end": texture + "_top"}}
+    if name not in MODELED_BLOCKS:
+        return {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
+    return {"textures": {"particle": texture, "pattern": texture}, "elements": [
+        {"from": start, "to": end, "faces": {face: {"texture": "#pattern"}
+                                           for face in ("north", "south", "east", "west", "up", "down")}}
+        for start, end in MODELED_BLOCKS[name]
+    ]}
 
 
 def art_and_names():
@@ -268,8 +153,8 @@ def art_and_names():
         pt[f"key.runeorigins.ability{index}"] = f"Habilidade {index}"
         en[f"key.runeorigins.ability{index}"] = f"Ability {index}"
     for name, (title, english, kind, base, accent) in ITEMS.items():
-        item_art(kind, color(base), color(accent)).save(ASSETS / f"textures/item/{name}.png")
-        write_json(ASSETS / f"models/item/{name}.json", {"parent": "minecraft:item/handheld" if kind in {"blade", "axe", "spear"} else "minecraft:item/generated", "textures": {"layer0": f"{NS}item/{name}"}})
+        item_art(name, kind, color(base), color(accent)).save(ASSETS / f"textures/item/{name}.png")
+        write_json(ASSETS / f"models/item/{name}.json", item_model(name, kind))
         pt[f"item.runeorigins.{name}"], en[f"item.runeorigins.{name}"] = title, english
     for name, (title, english, base, accent) in BLOCKS.items():
         texture = f"{NS}block/{name}"
@@ -277,15 +162,9 @@ def art_and_names():
             model = {"textures": {"particle": "minecraft:block/glass"}, "elements": []}
         else:
             block_art(name, color(base), color(accent)).save(ASSETS / f"textures/block/{name}.png")
-            model = {"parent": "minecraft:block/cube_all", "textures": {"all": texture}}
-            if name in {"fertile_soil", "noxian_banner", "chemical_stand"}:
-                boxes = {
-                    "fertile_soil": [([0, 0, 0], [16, 15, 16])],
-                    "noxian_banner": [([1, 0, 6], [15, 2, 10]), ([7, 2, 7], [9, 16, 9]), ([2, 3, 7.5], [14, 14, 8.5])],
-                    "chemical_stand": [([1, 0, 1], [15, 3, 15]), ([7, 3, 7], [9, 15, 9]), ([3, 8, 3], [13, 11, 13])],
-                }[name]
-                model = {"textures": {"particle": texture, "pattern": texture}, "elements": [{"from": start, "to": end,
-                    "faces": {face: {"texture": "#pattern"} for face in ("north", "south", "east", "west", "up", "down")}} for start, end in boxes]}
+            if name == "spirit_wood":
+                block_art("spirit_wood_top", color(base), color(accent)).save(ASSETS / "textures/block/spirit_wood_top.png")
+            model = block_model(name, texture)
         write_json(ASSETS / f"models/block/{name}.json", model)
         write_json(ASSETS / f"blockstates/{name}.json", {"variants": {"": {"model": f"{NS}block/{name}"}}})
         if name != "robot_light":
@@ -298,24 +177,21 @@ def art_and_names():
             egg = name + "_spawn_egg"
             write_json(ASSETS / f"models/item/{egg}.json", {"parent": "minecraft:item/template_spawn_egg"})
             pt[f"item.runeorigins.{egg}"], en[f"item.runeorigins.{egg}"] = "Ovo de " + title, english + " Spawn Egg"
-    for name, base, accent in [("hextech", 0x315575, 0x62e0ee), ("retractable", 0x624962, 0xedaa63)]:
+    for material in ("hextech", "retractable"):
         for layer in (1, 2):
-            armor = Sprite(64, 32)
-            plate, bolt = color(base), color(accent)
-            for x, y, w, h in [(0, 0, 32, 16), (16, 16, 24, 16), (40, 16, 16, 16), (0, 16, 16, 16)]:
-                armor.rect(x, y, x+w-1, y+h-1, plate)
-                for yy in range(y, y+h, 4):
-                    armor.line(x, yy, x+w-1, yy, shade(plate, -24))
-                for xx in range(x+2, x+w, 6):
-                    armor.point(xx, y+h//2, bolt)
-                    armor.point(xx, y+h//2-1, shade(bolt, 30))
-            armor.save(ASSETS / f"textures/models/armor/{name}_layer_{layer}.png")
+            armor_art(material, layer).save(ASSETS / f"textures/models/armor/{material}_layer_{layer}.png")
+    for name in ORIGIN_COLORS:
+        icon, card = origin_art(name)
+        icon.save(ASSETS / f"textures/gui/origins/{name}_sigil.png")
+        card.save(ASSETS / f"textures/gui/origins/{name}_card.png")
     for key, portuguese, english in [("levitation", "Levitação", "Levitation"), ("haste", "Pressa", "Haste"), ("absorption", "Absorção", "Absorption")]:
         for form, pt_label, en_label in [("potion", "Poção de", "Potion of"), ("splash_potion", "Poção arremessável de", "Splash Potion of"), ("lingering_potion", "Poção prolongada de", "Lingering Potion of"), ("tipped_arrow", "Flecha de", "Arrow of")]:
             pt[f"item.minecraft.{form}.effect.{key}"] = f"{pt_label} {portuguese}"
             en[f"item.minecraft.{form}.effect.{key}"] = f"{en_label} {english}"
-    write_json(ASSETS / "lang/pt_br.json", pt)
-    write_json(ASSETS / "lang/en_us.json", en)
+    for locale, generated in (("pt_br", pt), ("en_us", en)):
+        path = ASSETS / f"lang/{locale}.json"
+        existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        write_json(path, {**existing, **generated})
 
 
 def loc(name):

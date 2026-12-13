@@ -1,6 +1,168 @@
 {
-  "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "runeorigins:block/turret_kit"
-  }
+    "particle": "runeorigins:block/turret_kit",
+    "pattern": "runeorigins:block/turret_kit"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        9,
+        3
+      ],
+      "to": [
+        14,
+        15,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        11,
+        0
+      ],
+      "to": [
+        6,
+        14,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        11,
+        0
+      ],
+      "to": [
+        12,
+        14,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    }
+  ]
 }

@@ -6,14 +6,14 @@
   "elements": [
     {
       "from": [
-        1,
         0,
-        1
+        0,
+        0
       ],
       "to": [
-        15,
+        16,
         3,
-        15
+        16
       ],
       "faces": {
         "north": {
@@ -38,14 +38,14 @@
     },
     {
       "from": [
-        7,
+        2,
         3,
-        7
+        2
       ],
       "to": [
-        9,
-        15,
-        9
+        5,
+        11,
+        5
       ],
       "faces": {
         "north": {
@@ -70,13 +70,109 @@
     },
     {
       "from": [
+        11,
         3,
-        8,
+        11
+      ],
+      "to": [
+        14,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3,
+        6
+      ],
+      "to": [
+        10,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10,
         3
       ],
       "to": [
+        14,
         13,
-        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pattern"
+        },
+        "south": {
+          "texture": "#pattern"
+        },
+        "east": {
+          "texture": "#pattern"
+        },
+        "west": {
+          "texture": "#pattern"
+        },
+        "up": {
+          "texture": "#pattern"
+        },
+        "down": {
+          "texture": "#pattern"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        10,
+        10
+      ],
+      "to": [
+        14,
+        13,
         13
       ],
       "faces": {

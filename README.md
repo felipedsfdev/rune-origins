@@ -5,10 +5,16 @@ Mod independente no estilo Origins para **Minecraft Java Edition 1.21.1**, com d
 ## Instalação
 
 1. Instale o perfil **Fabric Loader 0.16.14** para Minecraft **1.21.1** com **Java 21**.
-2. Copie `rune-origins-1.0.0.jar`, **Fabric API 0.116.6+1.21.1** e **Pehkui 3.8.3** para `mods`. O Pehkui oficial já inclui Kanos Config. O ZIP de instalação reúne os três arquivos.
+2. Copie `rune-origins-1.0.0-visual-overhaul.jar`, **Fabric API 0.116.6+1.21.1** e **Pehkui 3.8.3** para `mods`. O Pehkui oficial já inclui Kanos Config. O ZIP de instalação reúne os três arquivos.
 3. Em servidor dedicado, instale os três JARs no servidor e no cliente de cada jogador. Em singleplayer, o perfil do cliente é suficiente.
 
 Use um mundo novo com a geração de estruturas habilitada para encontrá-las desde o início. Em um mundo existente, as estruturas do mod aparecem em terreno gerado depois da instalação.
+
+## Prévia visual
+
+Esta edição tem um novo catálogo de origens com ilustrações, símbolos e uma área rolável para as habilidades. As criaturas receberam silhuetas e movimentos próprios, e as habilidades agora mostram efeitos identificados pelas cores de cada origem.
+
+O porto com velas turquesa e o iglu aurora podem aparecer durante a exploração. Em um mundo de teste com comandos habilitados, compare diretamente as versões usando `/place template runeorigins:pirate_port`, `/place template runeorigins:pirate_port_lateen`, `/place template runeorigins:glacial_igloo` ou `/place template runeorigins:glacial_igloo_aurora`.
 
 ## Controles
 

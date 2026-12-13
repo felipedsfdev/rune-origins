@@ -7,6 +7,7 @@ import random
 import struct
 
 from generate_resources import DATA, NS, loc, write_json
+from structure_art import apply_art
 
 
 @dataclass(frozen=True)
@@ -437,8 +438,11 @@ def generate():
         "mushroom_village": (mushroom_village(), "mushrooms", 35, 8, 0, "surface"),
         "glacial_igloo": (igloo(), "cold", 26, 6, 0, "surface"),
     }
-    spirit_tree(False).save("spirit_tree_corrupted")
+    for name, variant in {"spirit_tree_corrupted": spirit_tree(False), "pirate_port_lateen": port(), "glacial_igloo_aurora": igloo()}.items():
+        apply_art(name, variant)
+        variant.save(name)
     for index, (name, (template, biome, spacing, separation, start, placement)) in enumerate(templates.items()):
+        apply_art(name, template)
         template.save(name)
         structure = {"type": "minecraft:jigsaw", "biomes": f"#{NS}{biome}", "max_distance_from_center": 80,
                      "size": 1, "spawn_overrides": {}, "start_height": {"absolute": start}, "start_pool": NS + name,
@@ -447,9 +451,12 @@ def generate():
         if placement == "surface":
             structure["project_start_to_heightmap"] = "WORLD_SURFACE_WG"
         write_json(DATA / f"worldgen/structure/{name}.json", structure)
-        elements = [(name, 9 if name == "spirit_tree" else 1)]
-        if name == "spirit_tree":
-            elements.append(("spirit_tree_corrupted", 1))
+        variants = {"spirit_tree": ("spirit_tree_corrupted", 9), "pirate_port": ("pirate_port_lateen", 3),
+                    "glacial_igloo": ("glacial_igloo_aurora", 3)}
+        variant = variants.get(name)
+        elements = [(name, variant[1] if variant else 1)]
+        if variant:
+            elements.append((variant[0], 1))
         write_json(DATA / f"worldgen/template_pool/{name}.json", {"fallback": "minecraft:empty", "elements": [
             {"weight": weight, "element": {"element_type": "minecraft:single_pool_element", "location": NS + piece,
              "processors": "minecraft:empty", "projection": "rigid"}} for piece, weight in elements]})

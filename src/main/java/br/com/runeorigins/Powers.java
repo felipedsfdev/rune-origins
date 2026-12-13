@@ -123,7 +123,6 @@ public final class Powers {
                     player.setGameMode(GameType.SPECTATOR);
                     yield 55;
                 }
-                pulse(player, ParticleTypes.SWEEP_ATTACK, 22);
                 for (LivingEntity target : Combat.nearby(player, 5)) if (!Combat.allied(player, target)) target.hurt(player.damageSources().playerAttack(player), 10);
                 yield 22;
             }
@@ -134,25 +133,21 @@ public final class Powers {
             }
             case UNDEAD -> {
                 s.soulStrike = true;
-                pulse(player, ParticleTypes.SOUL, 20);
                 yield 24;
             }
             case VOID -> {
                 for (int i = 0; i < 3 + s.evolution; i++) RuneMob.summon(RuneMob.Role.ENDERFISH, world, player.blockPosition().offset(i % 3 - 1, 0, i / 3), player, 700);
-                pulse(player, ParticleTypes.PORTAL, 36);
                 yield 42;
             }
             case NINJA -> {
                 launch(player, 1.03);
                 effect(player, MobEffects.INVISIBILITY, 100, 0);
-                pulse(player, ParticleTypes.SMOKE, 24);
                 yield 23;
             }
             case HEX -> {
                 if (!hasJetArmor(player)) { message(player, "Equipe uma peça de armadura de ferro, ouro ou diamante."); yield 0; }
                 launch(player, 1.35);
                 effect(player, MobEffects.SLOW_FALLING, 160, 0);
-                pulse(player, ParticleTypes.ELECTRIC_SPARK, 30);
                 yield 25;
             }
             case ZAUN -> {
@@ -170,7 +165,6 @@ public final class Powers {
                     }
                     case 3 -> { for (LivingEntity target : Combat.nearby(player, 7)) target.removeAllEffects(); }
                 }
-                pulse(player, ParticleTypes.SNEEZE, 24);
                 yield slot == 2 ? 60 : slot == 3 ? 40 : 25;
             }
             case ROBOT -> {
@@ -191,10 +185,8 @@ public final class Powers {
                 if (slot == 0) {
                     s.charmUntil = now + 160;
                     for (LivingEntity target : Combat.nearby(player, 20)) if (target instanceof Mob mob && mob.getTarget() == player) mob.setTarget(null);
-                    pulse(player, ParticleTypes.HEART, 21);
                 } else if (slot == 1) {
                     for (LivingEntity target : Combat.nearby(player, 9)) if (target instanceof Animal animal && animal.getAge() == 0 && !animal.isInLove()) animal.setInLove(player);
-                    pulse(player, ParticleTypes.HEART, 28);
                 } else if (slot == 2) RuneMob.summon(RuneMob.Role.HEAL_TOWER, world, player.blockPosition(), player, 360);
                 else {
                     openBag(player);
@@ -206,12 +198,14 @@ public final class Powers {
                 if (slot == 0) { s.ambush = true; effect(player, MobEffects.INVISIBILITY, 100, 0); }
                 else for (LivingEntity target : Combat.nearby(player, 8)) if (slot == 2 || !Combat.allied(player, target))
                     effect(target, slot == 1 ? MobEffects.MOVEMENT_SLOWDOWN : MobEffects.GLOWING, slot == 1 ? 90 : 200, slot == 1 ? 7 : 0);
-                pulse(player, ParticleTypes.HAPPY_VILLAGER, 20);
                 yield slot == 2 ? 22 : 30;
             }
             case NONE -> 0;
         };
-        if (cooldown > 0) s.cooldowns[slot] = now + cooldown * SECOND;
+        if (cooldown > 0) {
+            s.cooldowns[slot] = now + cooldown * SECOND;
+            OriginVfx.cast(player, s.origin, slot);
+        }
         RuneNetwork.sync(player);
     }
 

@@ -35,6 +35,7 @@ public final class RuneOrigins implements ModInitializer {
         BrewingHooks.register();
         RuneLoot.register();
         RuneNetwork.register();
+        OriginVfx.register();
         RuneCombat.register();
         RuneSelection.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
